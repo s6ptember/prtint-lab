@@ -117,14 +117,14 @@
 	<canvas bind:this={canvas} class="block h-full w-full"></canvas>
 
 	{#if loading}
-		<div class="absolute inset-0 flex items-center justify-center text-ink-400">
+		<div class="absolute inset-0 flex items-center justify-center text-graphite">
 			<Spinner size="lg" />
 		</div>
 	{/if}
 
 	{#if failed}
 		<div class="absolute inset-0 flex items-center justify-center px-6 text-center">
-			<p class="text-sm text-ink-500">Модель не загрузилась. Обновите страницу.</p>
+			<p class="text-small text-graphite">Модель не загрузилась. Обновите страницу.</p>
 		</div>
 	{/if}
 </div>

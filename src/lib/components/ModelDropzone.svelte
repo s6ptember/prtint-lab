@@ -54,7 +54,7 @@
 			const payload: unknown = await response.json().catch(() => null);
 
 			if (!response.ok) {
-				errorMessage = readMessage(payload, 'Не удалось загрузить файл. Попробуйте ещё раз.');
+				errorMessage = readMessage(payload, 'Файл не загрузился. Попробуйте ещё раз.');
 				return;
 			}
 
@@ -65,7 +65,7 @@
 
 			onuploaded(file, payload);
 		} catch {
-			errorMessage = 'Сеть недоступна. Проверьте соединение и повторите загрузку.';
+			errorMessage = 'Сеть недоступна. Проверьте соединение и загрузите файл заново.';
 		} finally {
 			uploading = false;
 		}
@@ -76,13 +76,13 @@
 	<Dropzone accept=".stl" {maxBytes} disabled={uploading} onfile={upload} />
 
 	{#if uploading}
-		<p class="flex items-center gap-2 text-sm text-ink-500">
+		<p class="flex items-center gap-2 text-small text-graphite">
 			<Spinner size="sm" />
 			Считаем объём и габариты модели
 		</p>
 	{/if}
 
 	{#if errorMessage}
-		<Alert tone="danger" title="Файл не принят">{errorMessage}</Alert>
+		<Alert tone="danger" title="Файл не открылся">{errorMessage}</Alert>
 	{/if}
 </div>

@@ -9,7 +9,7 @@
 	let { children }: Props = $props();
 
 	const NAV = [
-		{ section: 'configurator', label: 'Загрузить модель' },
+		{ section: 'configurator', label: 'Своя модель' },
 		{ section: 'catalog', label: 'Каталог' },
 		{ section: 'how', label: 'Как это работает' }
 	];
@@ -20,14 +20,20 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
 <div class="flex min-h-screen flex-col">
-	<header class="sticky top-0 z-40 border-b border-ink-100 bg-ink-50/85 backdrop-blur">
-		<div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
-			<a href={resolve('/')} class="text-lg font-semibold tracking-tight text-ink-900">
-				Print<span class="text-accent-500">Lab</span>
+	<header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+		<div class="wrap flex h-16 items-center gap-6">
+			<a
+				href={resolve('/')}
+				class="shrink-0 font-sans text-xl leading-none font-bold tracking-[-0.02em]"
+			>
+				PrintLab<sup class="align-super text-[0.5em]">®</sup>
 			</a>
 			<nav class="ml-auto hidden items-center gap-5 md:flex">
 				{#each NAV as item (item.section)}
-					<a href="#{item.section}" class="text-sm text-ink-600 transition hover:text-ink-900">
+					<a
+						href="#{item.section}"
+						class="text-[15px] text-ink transition-colors hover:text-graphite"
+					>
 						{item.label}
 					</a>
 				{/each}
@@ -39,20 +45,28 @@
 		{@render children()}
 	</main>
 
-	<footer class="border-t border-ink-100 bg-white">
-		<div
-			class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-ink-500 sm:px-6 md:flex-row md:items-center md:justify-between"
-		>
-			<div>
-				<p class="font-semibold text-ink-900">PrintLab</p>
-				<p>3D-печать по вашей модели и готовые вещи из каталога</p>
-			</div>
-			<div class="flex flex-col gap-1 md:text-right">
-				<a href="mailto:hello@printlab.example" class="transition hover:text-ink-900">
-					hello@printlab.example
-				</a>
-				<a href="tel:+70000000000" class="transition hover:text-ink-900">+7 000 000-00-00</a>
-				<p>© {YEAR}</p>
+	<footer class="bg-ink text-paper">
+		<div class="wrap pb-12">
+			<div class="pt-12 text-mint/35"><div class="h-10 w-full layers"></div></div>
+			<div
+				class="mt-10 flex flex-wrap items-end justify-between gap-8 border-t border-paper/20 pt-8"
+			>
+				<div>
+					<p class="font-sans text-5xl leading-none font-bold tracking-[-0.03em] md:text-7xl">
+						PrintLab<sup class="align-super text-[0.22em] tracking-normal">®</sup>
+					</p>
+					<p class="mt-4 font-display text-xl text-paper/70">Загрузите модель — получите деталь.</p>
+				</div>
+				<div class="font-mono text-spec text-paper/60">
+					<a href="mailto:hello@printlab.example" class="block transition-colors hover:text-mint">
+						hello@printlab.example
+					</a>
+					<a href="tel:+70000000000" class="block transition-colors hover:text-mint">
+						+7 000 000-00-00
+					</a>
+					<p>Батуми, Грузия</p>
+					<p>© {YEAR}</p>
+				</div>
 			</div>
 		</div>
 	</footer>

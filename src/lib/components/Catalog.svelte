@@ -3,6 +3,7 @@
 	import Modal from '$lib/ui/Modal.svelte';
 	import Price from '$lib/ui/Price.svelte';
 	import ProductCard from './ProductCard.svelte';
+	import SectionHeading from './SectionHeading.svelte';
 	import Viewer3D from './Viewer3D.svelte';
 	import type { ProductView } from '$lib/types';
 
@@ -28,36 +29,42 @@
 	});
 </script>
 
-<section id="catalog" class="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
-	<div class="mb-8 flex flex-col gap-2">
-		<h2 class="text-3xl font-semibold tracking-tight text-ink-900">Готовые модели</h2>
-		<p class="max-w-xl text-ink-600">
-			Мы уже подготовили эти вещи к печати. Цена фиксированная, цвет выбирается при заказе.
-		</p>
-	</div>
-
-	{#if products.length === 0}
-		<EmptyState
-			title="Каталог пока пуст"
-			description="Готовые модели появятся здесь. Пока можно напечатать свой файл STL."
+<section id="catalog" class="scroll-mt-20">
+	<div class="wrap sec">
+		<SectionHeading
+			index="02"
+			title="Готовые модели"
+			description="Эти вещи уже подготовлены к печати: геометрия проверена, поддержки просчитаны. Цена фиксированная, цвет выбирается при заказе."
 		/>
-	{:else}
-		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-			{#each products as product (product.id)}
-				<ProductCard {product} {currency} onpreview={open} />
-			{/each}
+
+		<div class="mt-12">
+			{#if products.length === 0}
+				<EmptyState
+					title="Каталог пока пуст"
+					description="Готовые модели появятся здесь. Пока можно напечатать свой файл STL."
+				/>
+			{:else}
+				<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+					{#each products as product (product.id)}
+						<ProductCard {product} {currency} onpreview={open} />
+					{/each}
+				</div>
+			{/if}
 		</div>
-	{/if}
+	</div>
 </section>
 
 <Modal bind:open={modalOpen} title={preview?.title ?? 'Модель'}>
 	{#if preview}
-		<div class="flex flex-col gap-4">
-			<div class="h-72 overflow-hidden rounded-card bg-ink-100 sm:h-96">
+		<div class="flex flex-col gap-5">
+			<div class="h-72 overflow-hidden rounded-lg border border-line bg-surface plate sm:h-96">
 				<Viewer3D src={preview.glbUrl} kind="glb" autoRotate class="h-full w-full" />
 			</div>
-			<p class="text-sm text-ink-600">{preview.description}</p>
-			<Price cents={preview.priceCents} {currency} size="lg" />
+			<p class="text-[15px] text-graphite">{preview.description}</p>
+			<div class="flex items-baseline justify-between border-t border-line pt-4">
+				<span class="text-small text-graphite">Цена</span>
+				<Price cents={preview.priceCents} {currency} size="lg" />
+			</div>
 		</div>
 	{/if}
 </Modal>

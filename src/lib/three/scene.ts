@@ -88,7 +88,8 @@ export function createViewerScene(canvas: HTMLCanvasElement, autoRotate: boolean
 	controls.enableDamping = true;
 	controls.dampingFactor = 0.08;
 	controls.enablePan = false;
-	controls.autoRotate = autoRotate;
+	controls.autoRotate =
+		autoRotate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	controls.autoRotateSpeed = 1.4;
 
 	let frameId = 0;
