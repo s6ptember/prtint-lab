@@ -13,12 +13,12 @@
 	let { label, error, hint, for: forId, class: className = '', children }: Props = $props();
 </script>
 
-<div class="flex flex-col gap-1.5 {className}">
-	<label class="text-sm font-medium text-ink-700" for={forId}>{label}</label>
+<div class="flex flex-col gap-2 {className}">
+	<label class="text-small font-medium text-ink" for={forId}>{label}</label>
 	{@render children()}
 	{#if error}
-		<p class="text-sm text-red-600">{error}</p>
+		<p class="text-spec text-alert">{error}</p>
 	{:else if hint}
-		<p class="text-sm text-ink-500">{hint}</p>
+		<p class="text-spec text-graphite">{hint}</p>
 	{/if}
 </div>

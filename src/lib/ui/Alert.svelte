@@ -13,19 +13,41 @@
 	let { tone = 'neutral', title, class: className = '', children }: Props = $props();
 
 	const TONES: Record<Tone, string> = {
-		neutral: 'bg-ink-100 text-ink-800 ring-ink-200',
-		success: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
-		warning: 'bg-amber-50 text-amber-900 ring-amber-200',
-		danger: 'bg-red-50 text-red-900 ring-red-200'
+		neutral: 'border-line bg-surface',
+		success: 'border-ok/40 bg-ok/5',
+		warning: 'border-warn/40 bg-warn/5',
+		danger: 'border-alert/40 bg-alert/5'
+	};
+
+	const MARKS: Record<Tone, string> = {
+		neutral: 'text-graphite',
+		success: 'text-ok',
+		warning: 'text-warn',
+		danger: 'text-alert'
 	};
 </script>
 
-<div
-	role="status"
-	class="rounded-card px-4 py-3 text-sm ring-1 ring-inset {TONES[tone]} {className}"
->
-	<p class="font-semibold">{title}</p>
-	{#if children}
-		<div class="mt-1 opacity-90">{@render children()}</div>
-	{/if}
+<div role="status" class="flex items-start gap-3 rounded-lg border p-4 {TONES[tone]} {className}">
+	<svg
+		class="mt-0.5 h-5 w-5 shrink-0 {MARKS[tone]}"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.75"
+		stroke-linecap="round"
+		aria-hidden="true"
+	>
+		<circle cx="12" cy="12" r="9" />
+		{#if tone === 'success'}
+			<path d="m8 12 3 3 5-6" />
+		{:else}
+			<path d="M12 7v6M12 16.5v.5" />
+		{/if}
+	</svg>
+	<div>
+		<p class="text-[15px] font-medium text-ink">{title}</p>
+		{#if children}
+			<div class="mt-1 text-small text-graphite">{@render children()}</div>
+		{/if}
+	</div>
 </div>

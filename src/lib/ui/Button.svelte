@@ -31,18 +31,18 @@
 	}: Props = $props();
 
 	const BASE =
-		'inline-flex items-center justify-center gap-2 rounded-control font-medium transition select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
+		'inline-flex shrink-0 items-center justify-center gap-2 rounded-full leading-none font-medium transition-colors select-none disabled:cursor-not-allowed disabled:border disabled:border-line disabled:bg-surface disabled:text-mute aria-disabled:cursor-not-allowed aria-disabled:border aria-disabled:border-line aria-disabled:bg-surface aria-disabled:text-mute';
 
 	const VARIANTS: Record<Variant, string> = {
-		primary: 'bg-accent-500 text-white shadow-card hover:bg-accent-600 active:bg-accent-700',
-		ghost: 'bg-transparent text-ink-700 ring-1 ring-ink-200 ring-inset hover:bg-ink-100',
-		danger: 'bg-red-600 text-white shadow-card hover:bg-red-700 active:bg-red-800'
+		primary: 'bg-ink text-paper hover:bg-ink-soft active:bg-black',
+		ghost: 'border border-line bg-transparent text-ink hover:border-ink',
+		danger: 'bg-alert text-paper hover:opacity-90'
 	};
 
 	const SIZES: Record<Size, string> = {
-		sm: 'h-9 px-3 text-sm',
-		md: 'h-11 px-5 text-sm',
-		lg: 'h-13 px-7 text-base'
+		sm: 'h-10 px-4 text-[13px]',
+		md: 'h-11 px-6 text-[15px]',
+		lg: 'h-14 px-8 text-[17px]'
 	};
 
 	const classes = $derived(`${BASE} ${VARIANTS[variant]} ${SIZES[size]} ${className}`);

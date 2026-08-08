@@ -25,7 +25,7 @@
 	{id}
 	{disabled}
 	bind:value
-	class="h-11 w-full rounded-control bg-white px-3 text-sm text-ink-900 ring-1 ring-ink-200 transition ring-inset focus:ring-2 focus:ring-accent-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-100 {className}"
+	class="h-12 w-full rounded-lg border border-line bg-paper px-4 text-[15px] text-ink transition-colors focus:border-ink focus:outline-none disabled:cursor-not-allowed disabled:bg-surface disabled:text-mute {className}"
 >
 	{#each options as option (option.value)}
 		<option value={option.value}>{option.label}</option>

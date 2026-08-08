@@ -24,5 +24,5 @@
 	{id}
 	{placeholder}
 	bind:value
-	class="w-full rounded-control bg-white px-3.5 py-2.5 text-sm text-ink-900 ring-1 ring-ink-200 transition ring-inset placeholder:text-ink-400 focus:ring-2 focus:ring-accent-500 focus:outline-none {className}"
+	class="w-full rounded-lg border border-line bg-paper px-4 py-3 text-[15px] text-ink transition-colors placeholder:text-mute focus:border-ink focus:outline-none {className}"
 ></textarea>

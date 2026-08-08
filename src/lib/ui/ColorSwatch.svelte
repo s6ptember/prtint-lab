@@ -16,12 +16,11 @@
 	aria-label={color.name}
 	aria-pressed={selected}
 	onclick={() => onselect(color)}
-	class="rounded-full outline-offset-2 transition focus-visible:outline-2 focus-visible:outline-accent-500 {selected
-		? 'ring-2 ring-accent-500 ring-offset-2'
-		: 'hover:scale-105'}"
+	class="h-11 w-11 overflow-hidden rounded-full transition-colors {selected
+		? 'border-2 border-ink'
+		: 'border border-line hover:border-ink'}"
 >
-	<svg viewBox="0 0 36 36" class="size-9" aria-hidden="true">
-		<circle cx="18" cy="18" r="18" fill={color.hex} />
-		<circle cx="18" cy="18" r="17.5" fill="none" stroke="#101017" stroke-opacity="0.12" />
+	<svg viewBox="0 0 44 44" class="h-full w-full" aria-hidden="true">
+		<rect width="44" height="44" fill={color.hex} />
 	</svg>
 </button>

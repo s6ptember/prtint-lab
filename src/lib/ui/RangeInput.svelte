@@ -22,11 +22,11 @@
 	}: Props = $props();
 </script>
 
-<div class="flex flex-col gap-2 {className}">
-	<div class="flex items-baseline justify-between text-sm text-ink-500">
-		<span>{min}{suffix}</span>
-		<span class="text-base font-semibold text-ink-900">{value}{suffix}</span>
-		<span>{max}{suffix}</span>
+<div class="flex flex-col gap-3 {className}">
+	<div class="flex items-baseline justify-between">
+		<span class="mono-spec">{min}{suffix}</span>
+		<span class="font-mono text-[15px] font-medium text-ink">{value}{suffix}</span>
+		<span class="mono-spec">{max}{suffix}</span>
 	</div>
 	<input
 		{id}
@@ -36,6 +36,6 @@
 		{step}
 		{disabled}
 		bind:value
-		class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink-200 accent-accent-500 disabled:cursor-not-allowed disabled:opacity-50"
+		class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-ink disabled:cursor-not-allowed disabled:opacity-50"
 	/>
 </div>

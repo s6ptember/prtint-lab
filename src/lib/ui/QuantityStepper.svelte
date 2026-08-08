@@ -16,16 +16,14 @@
 	}: Props = $props();
 
 	const STEP_BUTTON =
-		'flex size-9 items-center justify-center rounded-control text-lg leading-none text-ink-700 transition hover:bg-ink-100 disabled:cursor-not-allowed disabled:opacity-40';
+		'flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:text-mute disabled:hover:bg-transparent';
 
 	function shift(delta: number) {
 		value = Math.min(max, Math.max(min, value + delta));
 	}
 </script>
 
-<div
-	class="inline-flex items-center gap-1 rounded-control bg-white p-1 ring-1 ring-ink-200 ring-inset {className}"
->
+<div class="inline-flex items-center rounded-full border border-line p-1 {className}">
 	<button
 		type="button"
 		class={STEP_BUTTON}
@@ -33,9 +31,19 @@
 		disabled={disabled || value <= min}
 		onclick={() => shift(-1)}
 	>
-		−
+		<svg
+			class="h-4 w-4"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.75"
+			stroke-linecap="round"
+			aria-hidden="true"
+		>
+			<path d="M5 12h14" />
+		</svg>
 	</button>
-	<span class="w-8 text-center text-sm font-semibold tabular-nums">{value}</span>
+	<span class="w-9 text-center font-mono text-[15px] text-ink">{value}</span>
 	<button
 		type="button"
 		class={STEP_BUTTON}
@@ -43,6 +51,16 @@
 		disabled={disabled || value >= max}
 		onclick={() => shift(1)}
 	>
-		+
+		<svg
+			class="h-4 w-4"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.75"
+			stroke-linecap="round"
+			aria-hidden="true"
+		>
+			<path d="M12 5v14M5 12h14" />
+		</svg>
 	</button>
 </div>

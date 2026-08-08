@@ -35,16 +35,27 @@
 			open = false;
 		}
 	}}
-	class="m-auto w-[min(42rem,calc(100vw-2rem))] rounded-sheet bg-white p-0 text-ink-900 shadow-pop backdrop:bg-ink-950/60 {className}"
+	class="m-auto w-[min(44rem,calc(100vw-2rem))] rounded-xl border border-line bg-paper p-0 text-ink backdrop:bg-ink/60 {className}"
 >
-	<div class="flex items-start justify-between gap-4 border-b border-ink-100 px-6 py-4">
-		<h2 class="text-lg font-semibold">{title}</h2>
+	<div class="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
+		<h2 class="text-h2">{title}</h2>
 		<button
 			type="button"
-			class="rounded-control px-2 py-1 text-sm text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
+			class="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-graphite transition-colors hover:bg-surface hover:text-ink"
+			aria-label="Закрыть"
 			onclick={() => (open = false)}
 		>
-			Закрыть
+			<svg
+				class="h-5 w-5"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.75"
+				stroke-linecap="round"
+				aria-hidden="true"
+			>
+				<path d="M6 6l12 12M18 6 6 18" />
+			</svg>
 		</button>
 	</div>
 	<div class="px-6 py-5">

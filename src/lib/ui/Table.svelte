@@ -17,20 +17,20 @@
 	}
 </script>
 
-<div class="overflow-x-auto rounded-card ring-1 ring-ink-100 {className}">
-	<table class="w-full border-collapse bg-white text-sm">
+<div class="overflow-x-auto rounded-lg border border-line {className}">
+	<table class="w-full border-collapse bg-paper text-left">
 		<thead>
-			<tr class="border-b border-ink-100 text-left text-ink-500">
+			<tr class="border-b border-line bg-surface">
 				{#each columns as column (column.key)}
-					<th class="px-4 py-3 font-medium {column.width ?? ''}">{column.label}</th>
+					<th class="p-4 eyebrow font-normal {column.width ?? ''}">{column.label}</th>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
 			{#each rows as row, index (index)}
-				<tr class="border-b border-ink-50 last:border-0">
+				<tr class="border-b border-line last:border-0">
 					{#each columns as column (column.key)}
-						<td class="px-4 py-3 align-middle text-ink-800">
+						<td class="p-4 align-middle text-small text-ink">
 							{#if cell}
 								{@render cell({ row, column })}
 							{:else}

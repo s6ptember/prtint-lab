@@ -15,15 +15,15 @@
 	let { cents, currency, size = 'md', muted = false, class: className = '' }: Props = $props();
 
 	const SIZES: Record<Size, string> = {
-		sm: 'text-sm font-medium',
-		md: 'text-lg font-semibold',
-		lg: 'text-3xl font-semibold tracking-tight'
+		sm: 'font-mono text-[13px]',
+		md: 'font-display text-2xl',
+		lg: 'font-display text-5xl'
 	};
 </script>
 
 <span
-	class="tabular-nums transition-opacity {SIZES[size]} {muted
-		? 'opacity-40'
+	class="leading-none transition-opacity {SIZES[size]} {muted
+		? 'opacity-35'
 		: 'opacity-100'} {className}"
 >
 	{formatMoney(cents, currency)}

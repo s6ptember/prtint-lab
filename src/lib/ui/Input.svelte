@@ -24,7 +24,7 @@
 	}: Props = $props();
 
 	const BASE =
-		'h-11 w-full rounded-control bg-white px-3.5 text-sm text-ink-900 ring-1 ring-inset transition placeholder:text-ink-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-400';
+		'h-12 w-full rounded-lg border bg-paper px-4 text-[15px] text-ink transition-colors placeholder:text-mute focus:outline-none disabled:cursor-not-allowed disabled:bg-surface disabled:text-mute';
 </script>
 
 <input
@@ -37,7 +37,5 @@
 	{value}
 	oninput={(event) => (value = event.currentTarget.value)}
 	aria-invalid={invalid}
-	class="{BASE} {invalid
-		? 'ring-red-400 focus:ring-red-500'
-		: 'ring-ink-200 focus:ring-accent-500'} {className}"
+	class="{BASE} {invalid ? 'border-alert' : 'border-line focus:border-ink'} {className}"
 />
