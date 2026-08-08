@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { Handle } from '@sveltejs/kit';
 import { and, eq, gt, lt } from 'drizzle-orm';
+import { ADMIN_COOKIE } from '$lib/server/auth/admin';
 import { db } from '$lib/server/db';
 import { adminSessions, carts } from '$lib/server/db/schema';
 
 const CART_COOKIE = 'cart_id';
-const ADMIN_COOKIE = 'admin_session';
 const CART_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 function ensureCart(cookies: Parameters<Handle>[0]['event']['cookies']): string {
