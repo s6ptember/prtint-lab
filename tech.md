@@ -3,6 +3,7 @@
 **Версия ядра: v1**
 
 Changelog:
+
 - v1: первая редакция. Зафиксированы схема БД, контракты HTTP, формула цены, список UI-примитивов, шесть стадий.
 
 Правило версионирования: файл меняется только append-only. Любая правка контракта (схема БД, типы, форма эндпоинта, формула цены) бампает версию и дописывает строку в changelog. Сессия не меняет контракт молча.
@@ -14,6 +15,7 @@ Changelog:
 PrintLab продаёт услуги 3D-печати через одностраничный сайт с корзиной.
 
 Два сценария покупки:
+
 1. Пользователь грузит свой STL, крутит его в браузере, выбирает цвет и размер, видит цену, кладёт в корзину.
 2. Пользователь берёт готовую модель из каталога (товар с фиксированным ценником, заведён через админку) и кладёт в корзину.
 
@@ -30,29 +32,36 @@ PrintLab продаёт услуги 3D-печати через одностра
 ## 2. Стек
 
 Рантайм и фреймворк:
+
 - SvelteKit 2 + Svelte 5 (руны), TypeScript strict
 - adapter-node
 - Vite
 
 Данные:
+
 - SQLite через better-sqlite3
 - Drizzle ORM + drizzle-kit (миграции генерируются из схемы)
 
 UI:
+
 - TailwindCSS v4 через `@tailwindcss/vite`, конфиг в CSS (`@theme` в `src/app.css`), без `tailwind.config.js`
 - Собственные примитивы, список в разделе 12
 
 3D:
+
 - three (STLLoader, GLTFLoader, OrbitControls из `three/examples/jsm`)
 - three грузится динамическим импортом, в начальный бандл лендинга не попадает
 
 Оплата:
+
 - Stripe Checkout (hosted), Node SDK `stripe`
 
 Валидация:
+
 - zod на границах (тело запросов, form actions, env)
 
 Качество:
+
 - eslint, prettier (+ `prettier-plugin-svelte`, `prettier-plugin-tailwindcss`)
 - svelte-check
 - knip (мёртвый код, неиспользуемые зависимости и экспорты)
@@ -178,118 +187,143 @@ Drizzle, SQLite. Таблицы ниже полные, поля не додум�
 import { sqliteTable, text, integer, real, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const settings = sqliteTable('settings', {
-  id: integer('id').primaryKey(),
-  basePriceCents: integer('base_price_cents').notNull().default(300),
-  pricePerCm3Cents: integer('price_per_cm3_cents').notNull().default(120),
-  minPriceCents: integer('min_price_cents').notNull().default(500),
-  minSizeMm: integer('min_size_mm').notNull().default(20),
-  maxSizeMm: integer('max_size_mm').notNull().default(250),
-  maxUploadBytes: integer('max_upload_bytes').notNull().default(52428800),
-  heroGlbPath: text('hero_glb_path').notNull().default('models/hero.glb'),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull()
+	id: integer('id').primaryKey(),
+	basePriceCents: integer('base_price_cents').notNull().default(300),
+	pricePerCm3Cents: integer('price_per_cm3_cents').notNull().default(120),
+	minPriceCents: integer('min_price_cents').notNull().default(500),
+	minSizeMm: integer('min_size_mm').notNull().default(20),
+	maxSizeMm: integer('max_size_mm').notNull().default(250),
+	maxUploadBytes: integer('max_upload_bytes').notNull().default(52428800),
+	heroGlbPath: text('hero_glb_path').notNull().default('models/hero.glb'),
+	updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull()
 });
 
 export const colors = sqliteTable('colors', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(),
-  hex: text('hex').notNull(),
-  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
-  sortOrder: integer('sort_order').notNull().default(0)
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	name: text('name').notNull(),
+	hex: text('hex').notNull(),
+	isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+	sortOrder: integer('sort_order').notNull().default(0)
 });
 
-export const products = sqliteTable('products', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  slug: text('slug').notNull(),
-  title: text('title').notNull(),
-  description: text('description').notNull().default(''),
-  priceCents: integer('price_cents').notNull(),
-  glbPath: text('glb_path').notNull(),
-  posterPath: text('poster_path'),
-  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
-  sortOrder: integer('sort_order').notNull().default(0),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
-}, (t) => [uniqueIndex('products_slug_idx').on(t.slug)]);
+export const products = sqliteTable(
+	'products',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		slug: text('slug').notNull(),
+		title: text('title').notNull(),
+		description: text('description').notNull().default(''),
+		priceCents: integer('price_cents').notNull(),
+		glbPath: text('glb_path').notNull(),
+		posterPath: text('poster_path'),
+		isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+		sortOrder: integer('sort_order').notNull().default(0),
+		createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
+	},
+	(t) => [uniqueIndex('products_slug_idx').on(t.slug)]
+);
 
 export const uploads = sqliteTable('uploads', {
-  id: text('id').primaryKey(),
-  originalName: text('original_name').notNull(),
-  storedPath: text('stored_path').notNull(),
-  sizeBytes: integer('size_bytes').notNull(),
-  triangles: integer('triangles').notNull(),
-  volumeMm3: real('volume_mm3').notNull(),
-  bboxXMm: real('bbox_x_mm').notNull(),
-  bboxYMm: real('bbox_y_mm').notNull(),
-  bboxZMm: real('bbox_z_mm').notNull(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
+	id: text('id').primaryKey(),
+	originalName: text('original_name').notNull(),
+	storedPath: text('stored_path').notNull(),
+	sizeBytes: integer('size_bytes').notNull(),
+	triangles: integer('triangles').notNull(),
+	volumeMm3: real('volume_mm3').notNull(),
+	bboxXMm: real('bbox_x_mm').notNull(),
+	bboxYMm: real('bbox_y_mm').notNull(),
+	bboxZMm: real('bbox_z_mm').notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
 });
 
 export const carts = sqliteTable('carts', {
-  id: text('id').primaryKey(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull()
+	id: text('id').primaryKey(),
+	createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+	updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull()
 });
 
-export const cartItems = sqliteTable('cart_items', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  cartId: text('cart_id').notNull().references(() => carts.id, { onDelete: 'cascade' }),
-  kind: text('kind', { enum: ['product', 'custom'] }).notNull(),
-  productId: integer('product_id').references(() => products.id),
-  uploadId: text('upload_id').references(() => uploads.id),
-  colorId: integer('color_id').notNull().references(() => colors.id),
-  targetSizeMm: integer('target_size_mm'),
-  quantity: integer('quantity').notNull().default(1),
-  unitPriceCents: integer('unit_price_cents').notNull(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
-}, (t) => [index('cart_items_cart_idx').on(t.cartId)]);
+export const cartItems = sqliteTable(
+	'cart_items',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		cartId: text('cart_id')
+			.notNull()
+			.references(() => carts.id, { onDelete: 'cascade' }),
+		kind: text('kind', { enum: ['product', 'custom'] }).notNull(),
+		productId: integer('product_id').references(() => products.id),
+		uploadId: text('upload_id').references(() => uploads.id),
+		colorId: integer('color_id')
+			.notNull()
+			.references(() => colors.id),
+		targetSizeMm: integer('target_size_mm'),
+		quantity: integer('quantity').notNull().default(1),
+		unitPriceCents: integer('unit_price_cents').notNull(),
+		createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
+	},
+	(t) => [index('cart_items_cart_idx').on(t.cartId)]
+);
 
-export const orders = sqliteTable('orders', {
-  id: text('id').primaryKey(),
-  number: text('number').notNull(),
-  status: text('status', { enum: ['pending', 'paid', 'failed', 'cancelled'] }).notNull().default('pending'),
-  customerName: text('customer_name').notNull(),
-  customerPhone: text('customer_phone').notNull(),
-  customerEmail: text('customer_email').notNull(),
-  addressCity: text('address_city').notNull(),
-  addressLine: text('address_line').notNull(),
-  addressPostcode: text('address_postcode').notNull(),
-  comment: text('comment').notNull().default(''),
-  totalCents: integer('total_cents').notNull(),
-  currency: text('currency').notNull(),
-  stripeSessionId: text('stripe_session_id'),
-  stripePaymentIntentId: text('stripe_payment_intent_id'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  paidAt: integer('paid_at', { mode: 'timestamp' })
-}, (t) => [uniqueIndex('orders_number_idx').on(t.number), index('orders_status_idx').on(t.status)]);
+export const orders = sqliteTable(
+	'orders',
+	{
+		id: text('id').primaryKey(),
+		number: text('number').notNull(),
+		status: text('status', { enum: ['pending', 'paid', 'failed', 'cancelled'] })
+			.notNull()
+			.default('pending'),
+		customerName: text('customer_name').notNull(),
+		customerPhone: text('customer_phone').notNull(),
+		customerEmail: text('customer_email').notNull(),
+		addressCity: text('address_city').notNull(),
+		addressLine: text('address_line').notNull(),
+		addressPostcode: text('address_postcode').notNull(),
+		comment: text('comment').notNull().default(''),
+		totalCents: integer('total_cents').notNull(),
+		currency: text('currency').notNull(),
+		stripeSessionId: text('stripe_session_id'),
+		stripePaymentIntentId: text('stripe_payment_intent_id'),
+		createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+		paidAt: integer('paid_at', { mode: 'timestamp' })
+	},
+	(t) => [uniqueIndex('orders_number_idx').on(t.number), index('orders_status_idx').on(t.status)]
+);
 
-export const orderItems = sqliteTable('order_items', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  orderId: text('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
-  kind: text('kind', { enum: ['product', 'custom'] }).notNull(),
-  title: text('title').notNull(),
-  colorName: text('color_name').notNull(),
-  colorHex: text('color_hex').notNull(),
-  targetSizeMm: integer('target_size_mm'),
-  quantity: integer('quantity').notNull(),
-  unitPriceCents: integer('unit_price_cents').notNull(),
-  productId: integer('product_id'),
-  uploadId: text('upload_id'),
-  stlPath: text('stl_path')
-}, (t) => [index('order_items_order_idx').on(t.orderId)]);
+export const orderItems = sqliteTable(
+	'order_items',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		orderId: text('order_id')
+			.notNull()
+			.references(() => orders.id, { onDelete: 'cascade' }),
+		kind: text('kind', { enum: ['product', 'custom'] }).notNull(),
+		title: text('title').notNull(),
+		colorName: text('color_name').notNull(),
+		colorHex: text('color_hex').notNull(),
+		targetSizeMm: integer('target_size_mm'),
+		quantity: integer('quantity').notNull(),
+		unitPriceCents: integer('unit_price_cents').notNull(),
+		productId: integer('product_id'),
+		uploadId: text('upload_id'),
+		stlPath: text('stl_path')
+	},
+	(t) => [index('order_items_order_idx').on(t.orderId)]
+);
 
 export const stripeEvents = sqliteTable('stripe_events', {
-  id: text('id').primaryKey(),
-  type: text('type').notNull(),
-  receivedAt: integer('received_at', { mode: 'timestamp' }).notNull()
+	id: text('id').primaryKey(),
+	type: text('type').notNull(),
+	receivedAt: integer('received_at', { mode: 'timestamp' }).notNull()
 });
 
 export const adminSessions = sqliteTable('admin_sessions', {
-  token: text('token').primaryKey(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull()
+	token: text('token').primaryKey(),
+	createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+	expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull()
 });
 ```
 
 Инварианты, которые держит код в `lib/server/cart/service.ts`:
+
 - `kind = 'product'`: `productId` заполнен, `uploadId` и `targetSizeMm` пустые.
 - `kind = 'custom'`: `uploadId` и `targetSizeMm` заполнены, `productId` пустой.
 - `quantity` в диапазоне 1..20.
@@ -311,65 +345,65 @@ export const adminSessions = sqliteTable('admin_sessions', {
 export type Cents = number;
 
 export type PricingSettings = {
-  basePriceCents: Cents;
-  pricePerCm3Cents: Cents;
-  minPriceCents: Cents;
-  minSizeMm: number;
-  maxSizeMm: number;
+	basePriceCents: Cents;
+	pricePerCm3Cents: Cents;
+	minPriceCents: Cents;
+	minSizeMm: number;
+	maxSizeMm: number;
 };
 
 export type ModelStats = {
-  triangles: number;
-  volumeMm3: number;
-  bbox: { x: number; y: number; z: number };
+	triangles: number;
+	volumeMm3: number;
+	bbox: { x: number; y: number; z: number };
 };
 
 export type UploadResult = {
-  uploadId: string;
-  stats: ModelStats;
-  suggestedSizeMm: number;
-  unitPriceCents: Cents;
+	uploadId: string;
+	stats: ModelStats;
+	suggestedSizeMm: number;
+	unitPriceCents: Cents;
 };
 
 export type ColorView = { id: number; name: string; hex: string };
 
 export type ProductView = {
-  id: number;
-  slug: string;
-  title: string;
-  description: string;
-  priceCents: Cents;
-  glbUrl: string;
-  posterUrl: string | null;
+	id: number;
+	slug: string;
+	title: string;
+	description: string;
+	priceCents: Cents;
+	glbUrl: string;
+	posterUrl: string | null;
 };
 
 export type CartLineView = {
-  id: number;
-  kind: 'product' | 'custom';
-  title: string;
-  color: ColorView;
-  targetSizeMm: number | null;
-  quantity: number;
-  unitPriceCents: Cents;
-  totalCents: Cents;
-  previewUrl: string | null;
+	id: number;
+	kind: 'product' | 'custom';
+	title: string;
+	color: ColorView;
+	targetSizeMm: number | null;
+	quantity: number;
+	unitPriceCents: Cents;
+	totalCents: Cents;
+	previewUrl: string | null;
 };
 
 export type CartView = {
-  lines: CartLineView[];
-  itemsCount: number;
-  totalCents: Cents;
-  currency: string;
+	lines: CartLineView[];
+	itemsCount: number;
+	totalCents: Cents;
+	currency: string;
 };
 
 export type CustomerInput = {
-  name: string;
-  phone: string;
-  email: string;
-  city: string;
-  address: string;
-  postcode: string;
-  comment: string;
+	name: string;
+	phone: string;
+	email: string;
+	city: string;
+	address: string;
+	postcode: string;
+	comment: string;
 };
 
 export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled';
@@ -400,7 +434,11 @@ unit     = max(raw, minPriceCents)
 ```ts
 export function scaleFactor(bboxMaxMm: number, targetSizeMm: number): number;
 export function scaledVolumeCm3(volumeMm3: number, bboxMaxMm: number, targetSizeMm: number): number;
-export function customUnitPrice(stats: ModelStats, targetSizeMm: number, pricing: PricingSettings): Cents;
+export function customUnitPrice(
+	stats: ModelStats,
+	targetSizeMm: number,
+	pricing: PricingSettings
+): Cents;
 export function assertSizeAllowed(targetSizeMm: number, pricing: PricingSettings): void;
 export function suggestedSize(stats: ModelStats, pricing: PricingSettings): number;
 ```
@@ -408,6 +446,7 @@ export function suggestedSize(stats: ModelStats, pricing: PricingSettings): numb
 `suggestedSize` возвращает `bboxMax`, зажатый в диапазон `[minSizeMm, maxSizeMm]`, и округлённый до целых миллиметров. Это стартовое положение слайдера.
 
 Инварианты:
+
 - результат целый и не меньше `minPriceCents`;
 - при росте `targetSizeMm` цена не убывает;
 - `targetSizeMm` вне `[minSizeMm, maxSizeMm]` роняет `assertSizeAllowed`;
@@ -422,6 +461,7 @@ export function suggestedSize(stats: ModelStats, pricing: PricingSettings): numb
 ## 8. STL и GLB
 
 Разделение форматов жёсткое:
+
 - пользователь грузит **только STL** (`.stl`, binary или ASCII);
 - сайт показывает **GLB** для hero-модели и товаров каталога;
 - превью загруженного STL рисуется в браузере из того же файла, который лежит в инпуте. Конвертация STL в GLB не нужна и не делается.
@@ -439,6 +479,7 @@ export function parseStl(buffer: Buffer): ModelStats;
 Объём: сумма знаковых объёмов тетраэдров `dot(v1, cross(v2, v3)) / 6` по всем треугольникам, результат берётся по модулю. Bbox: минимумы и максимумы по осям. STL не хранит единицы, считаем миллиметры.
 
 Отказы (422 с понятным русским текстом):
+
 - ноль треугольников;
 - больше 1 000 000 треугольников;
 - объём меньше 1 мм³;
@@ -465,6 +506,7 @@ props: {
 ```
 
 Требования:
+
 - three и лоадеры подключаются `await import(...)` внутри `onMount`;
 - сцена, свет, камера и `OrbitControls` собираются в `lib/three/scene.ts`, компонент их не дублирует;
 - модель центруется и вписывается в кадр по bbox;
@@ -480,19 +522,20 @@ props: {
 
 Всё тело запросов и ответов проходит zod-схему. Ошибка отдаётся как `ApiError` с русским `message`.
 
-| Метод | Путь | Тело | Ответ |
-|---|---|---|---|
-| POST | `/api/uploads` | multipart, поле `file` | `UploadResult` |
-| POST | `/api/price` | `{ uploadId, targetSizeMm, quantity }` | `{ unitPriceCents, totalCents }` |
-| GET | `/api/cart` | нет | `CartView` |
-| POST | `/api/cart/items` | `{ kind, productId?, uploadId?, colorId, targetSizeMm?, quantity }` | `CartView` |
-| PATCH | `/api/cart/items/[id]` | `{ quantity }` | `CartView` |
-| DELETE | `/api/cart/items/[id]` | нет | `CartView` |
-| POST | `/api/stripe/webhook` | raw body Stripe | `{ received: true }` |
+| Метод  | Путь                   | Тело                                                                | Ответ                            |
+| ------ | ---------------------- | ------------------------------------------------------------------- | -------------------------------- |
+| POST   | `/api/uploads`         | multipart, поле `file`                                              | `UploadResult`                   |
+| POST   | `/api/price`           | `{ uploadId, targetSizeMm, quantity }`                              | `{ unitPriceCents, totalCents }` |
+| GET    | `/api/cart`            | нет                                                                 | `CartView`                       |
+| POST   | `/api/cart/items`      | `{ kind, productId?, uploadId?, colorId, targetSizeMm?, quantity }` | `CartView`                       |
+| PATCH  | `/api/cart/items/[id]` | `{ quantity }`                                                      | `CartView`                       |
+| DELETE | `/api/cart/items/[id]` | нет                                                                 | `CartView`                       |
+| POST   | `/api/stripe/webhook`  | raw body Stripe                                                     | `{ received: true }`             |
 
 Коды ошибок: 400 невалидное тело, 404 нет записи, 413 файл больше лимита, 422 битый STL или размер вне диапазона, 409 корзина пуста при оформлении.
 
 Form actions вместо JSON там, где это оформление:
+
 - `/checkout` action `default`: валидирует `CustomerInput`, пересчитывает корзину, создаёт заказ в статусе `pending`, создаёт Checkout Session, отвечает `redirect(303, session.url)`;
 - `/admin/*`: все админские мутации только через actions.
 
@@ -503,6 +546,7 @@ Form actions вместо JSON там, где это оформление:
 ## 10. Stripe
 
 Поток:
+
 1. Пользователь заполняет форму на `/checkout`.
 2. Сервер пересчитывает позиции, создаёт `orders` со статусом `pending` и `orderItems` снимком.
 3. Сервер создаёт Checkout Session: `mode: 'payment'`, `line_items` из позиций заказа, `metadata.orderId`, `client_reference_id = order.id`, `success_url = {PUBLIC_BASE_URL}/order/{number}`, `cancel_url = {PUBLIC_BASE_URL}/checkout?cancelled=1`.
@@ -515,6 +559,7 @@ Form actions вместо JSON там, где это оформление:
 Обрабатываемые события: `checkout.session.completed`, `checkout.session.expired` (в `cancelled`), `payment_intent.payment_failed` (в `failed`).
 
 Идемпотентность (обязательна, Stripe шлёт ретраи):
+
 - подпись проверяется через `stripe.webhooks.constructEvent` на сыром теле, `request.text()` до любого парсинга;
 - обработчик в одной транзакции пытается вставить `event.id` в `stripe_events`;
 - конфликт по первичному ключу означает повтор, обработчик выходит с 200 и ничего не меняет;
@@ -534,6 +579,7 @@ Form actions вместо JSON там, где это оформление:
 - `routes/admin/+layout.server.ts` делает `redirect(303, '/admin/login')` при `locals.admin === false`. Guard живёт в одном месте, отдельные страницы его не дублируют.
 
 Разделы:
+
 - **Товары**: список, создание, редактирование, загрузка GLB и постера, цена, активность, порядок сортировки, удаление (мягкое, через `isActive = false`).
 - **Цвета**: название, hex, активность, порядок.
 - **Заказы**: список с фильтром по статусу, карточка заказа с позициями, контактами и адресом, скачивание STL по позициям, ручная смена статуса на `cancelled`.
@@ -547,25 +593,25 @@ Form actions вместо JSON там, где это оформление:
 
 Примитивы в `src/lib/ui`, собираются в стадии 1 до старта витрины. Составные компоненты витрины их переиспользуют и не пишут свои кнопки и инпуты.
 
-| Компонент | Пропсы |
-|---|---|
-| `Button.svelte` | `variant: 'primary' \| 'ghost' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `loading`, `disabled`, `type`, `href` |
-| `Input.svelte` | `value` (bindable), `type`, `placeholder`, `invalid`, `disabled`, `name` |
-| `Textarea.svelte` | `value` (bindable), `rows`, `placeholder`, `name` |
-| `Select.svelte` | `value` (bindable), `options: { value, label }[]`, `name` |
-| `Field.svelte` | `label`, `error`, `hint`, слот |
-| `Card.svelte` | `padding: 'sm' \| 'md'`, слот |
-| `Badge.svelte` | `tone: 'neutral' \| 'success' \| 'warning' \| 'danger'`, слот |
-| `Modal.svelte` | `open` (bindable), `title`, слот, закрытие по Esc и клику вне |
-| `Alert.svelte` | `tone`, `title`, слот |
-| `Spinner.svelte` | `size` |
-| `Dropzone.svelte` | `accept`, `maxBytes`, `onfile: (f: File) => void`, drag-over состояние |
-| `RangeInput.svelte` | `value` (bindable), `min`, `max`, `step`, `suffix` |
-| `ColorSwatch.svelte` | `color: ColorView`, `selected`, `onselect` |
-| `QuantityStepper.svelte` | `value` (bindable), `min`, `max` |
-| `Price.svelte` | `cents`, `currency`, `size` |
-| `Table.svelte` | `columns: { key, label, width? }[]`, `rows`, слот ячейки |
-| `EmptyState.svelte` | `title`, `description`, слот действия |
+| Компонент                | Пропсы                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `Button.svelte`          | `variant: 'primary' \| 'ghost' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `loading`, `disabled`, `type`, `href` |
+| `Input.svelte`           | `value` (bindable), `type`, `placeholder`, `invalid`, `disabled`, `name`                                         |
+| `Textarea.svelte`        | `value` (bindable), `rows`, `placeholder`, `name`                                                                |
+| `Select.svelte`          | `value` (bindable), `options: { value, label }[]`, `name`                                                        |
+| `Field.svelte`           | `label`, `error`, `hint`, слот                                                                                   |
+| `Card.svelte`            | `padding: 'sm' \| 'md'`, слот                                                                                    |
+| `Badge.svelte`           | `tone: 'neutral' \| 'success' \| 'warning' \| 'danger'`, слот                                                    |
+| `Modal.svelte`           | `open` (bindable), `title`, слот, закрытие по Esc и клику вне                                                    |
+| `Alert.svelte`           | `tone`, `title`, слот                                                                                            |
+| `Spinner.svelte`         | `size`                                                                                                           |
+| `Dropzone.svelte`        | `accept`, `maxBytes`, `onfile: (f: File) => void`, drag-over состояние                                           |
+| `RangeInput.svelte`      | `value` (bindable), `min`, `max`, `step`, `suffix`                                                               |
+| `ColorSwatch.svelte`     | `color: ColorView`, `selected`, `onselect`                                                                       |
+| `QuantityStepper.svelte` | `value` (bindable), `min`, `max`                                                                                 |
+| `Price.svelte`           | `cents`, `currency`, `size`                                                                                      |
+| `Table.svelte`           | `columns: { key, label, width? }[]`, `rows`, слот ячейки                                                         |
+| `EmptyState.svelte`      | `title`, `description`, слот действия                                                                            |
 
 Все примитивы на Svelte 5 рунах (`$props`, `$state`, `$bindable`, `$derived`), сниппеты вместо старых слотов. Стилизация только Tailwind-классами, без `<style>` блоков и без inline-стилей кроме динамических размеров канваса.
 
@@ -594,6 +640,7 @@ Vitest. Тесты выводятся из критериев приёмки с�
 Обязательный минимум:
 
 **Цена (`tests/pricing.test.ts`)**
+
 - куб 20 мм при `targetSizeMm = 20` даёт ожидаемую цену по формуле вручную;
 - удвоение размера умножает объёмную часть на 8;
 - крошечная модель упирается в `minPriceCents`;
@@ -601,18 +648,21 @@ Vitest. Тесты выводятся из критериев приёмки с�
 - fast-check: цена целая, не меньше минимума, не убывает с ростом размера.
 
 **Парсер STL (`tests/stl.test.ts`)**
+
 - бинарный куб 20 мм: 12 треугольников, объём 8000 мм³ с допуском 0.1%, bbox 20×20×20;
 - ASCII-куб даёт тот же результат;
 - битый файл роняет `parseStl`;
 - файл с нулём треугольников роняет `parseStl`.
 
 **Корзина (`tests/cart.test.ts`)**
+
 - сумма строк равна итогу корзины;
 - количество вне 1..20 отклоняется;
 - позиция `custom` без `uploadId` отклоняется;
 - удаление строки пересчитывает итог.
 
 **Webhook (`tests/webhook.test.ts`)**
+
 - `checkout.session.completed` переводит заказ в `paid` и проставляет `paidAt`;
 - то же событие, доставленное дважды, оставляет один `paid`, один `paidAt` и одну строку в `stripe_events`;
 - событие с неизвестным `orderId` отдаёт 200 и не падает;
@@ -627,6 +677,7 @@ Vitest. Тесты выводятся из критериев приёмки с�
 ## 15. Правила кода и конвенции
 
 Код:
+
 - TypeScript strict, `any` запрещён, `unknown` с сужением допустим;
 - **комментариев в коде нет**. Имя функции и типы объясняют смысл. Исключение: `// @ts-expect-error` с причиной и обязательные прагмы;
 - закомментированный код не коммитится;
@@ -636,13 +687,16 @@ Vitest. Тесты выводятся из критериев приёмки с�
 - мёртвый код удаляется сразу, `knip` держит это машинно.
 
 Язык:
+
 - интерфейс, тексты ошибок для пользователя, письма: русский;
 - код, имена переменных, коммиты, заголовки и тела PR: английский.
 
 Коммиты, Conventional Commits, всегда:
+
 ```
 type(scope): summary
 ```
+
 `type` из набора `feat|fix|test|refactor|chore|docs`. `summary` в императиве, со строчной, без точки, до 50 символов. Тело только когда нужно объяснить причину, а не содержание диффа.
 
 Сессия коммитит сама по ходу работы, маленькими логическими коммитами после каждого осмысленного шага. Сваливать стадию одним коммитом в конце запрещено. Каждый коммит по возможности проходит тайпчек.
@@ -677,6 +731,7 @@ type(scope): summary
 Цель: пустой, но полностью оснащённый проект, на котором зелёные все гейты.
 
 Объём:
+
 - `npm create svelte`, adapter-node, TypeScript strict;
 - Tailwind v4 через `@tailwindcss/vite`, токены в `@theme`: шкала серых, акцент, радиусы, тени, шрифт;
 - eslint, prettier с плагинами, svelte-check, knip, vitest, все скрипты из раздела 16;
@@ -697,6 +752,7 @@ type(scope): summary
 Цель: главная страница выглядит как продукт, GLB крутится, каталог живой из БД.
 
 Объём:
+
 - `lib/three/scene.ts` и `Viewer3D.svelte` для GLB;
 - Hero с моделью из `settings.heroGlbPath`;
 - `+page.server.ts`: загрузка активных товаров, цветов, настроек;
@@ -713,6 +769,7 @@ type(scope): summary
 Цель: пользователь грузит файл, видит модель и честную цену.
 
 Объём:
+
 - `lib/server/stl/parse.ts`;
 - `lib/server/storage/files.ts`;
 - `POST /api/uploads` с лимитами и русскими ошибками;
@@ -730,6 +787,7 @@ type(scope): summary
 Цель: обе сущности складываются в корзину и переживают перезагрузку.
 
 Объём:
+
 - `lib/server/cart/service.ts`: чтение с джойнами, добавление, смена количества, удаление, пересчёт;
 - четыре эндпоинта корзины;
 - добавление товара каталога с выбором цвета;
@@ -746,6 +804,7 @@ type(scope): summary
 Цель: сквозная оплата от корзины до статуса `paid`.
 
 Объём:
+
 - `/checkout`: форма контактов и адреса, zod-валидация, ошибки полями;
 - `lib/server/orders/service.ts`: пересчёт, создание заказа и снимка позиций, генерация номера вида `PL-000123`;
 - `lib/server/payments/checkout.ts`: Checkout Session;
@@ -762,6 +821,7 @@ type(scope): summary
 Цель: заказы видно, товары и цены заводятся без правки кода.
 
 Объём:
+
 - логин по паролю, сессии, guard в `+layout.server.ts`;
 - CRUD товаров с загрузкой GLB и постера;
 - CRUD цветов;
