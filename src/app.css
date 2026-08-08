@@ -1,39 +1,49 @@
 @import 'tailwindcss';
 
 @theme {
-	--font-sans:
-		'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
-		sans-serif;
-	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--font-sans: 'Golos Text', Inter, 'Helvetica Neue', Arial, sans-serif;
+	--font-display: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-	--color-ink-50: #f8f8fa;
-	--color-ink-100: #eeeef2;
-	--color-ink-200: #dcdce4;
-	--color-ink-300: #bfbfcc;
-	--color-ink-400: #9494a6;
-	--color-ink-500: #6f6f82;
-	--color-ink-600: #545464;
-	--color-ink-700: #3e3e4b;
-	--color-ink-800: #2a2a34;
-	--color-ink-900: #1a1a22;
-	--color-ink-950: #101017;
+	--color-ink: #1c1c1a;
+	--color-ink-soft: #333330;
+	--color-paper: #ffffff;
+	--color-bone: #efeee8;
+	--color-surface: #f5f5f1;
+	--color-mint: #8fd6c7;
+	--color-mint-deep: #7fccbb;
+	--color-mint-ink: #0f4f44;
+	--color-graphite: #6e6e68;
+	--color-mute: #a9a9a1;
+	--color-line: #dcdcd5;
+	--color-ok: #2e7d63;
+	--color-warn: #b07d2b;
+	--color-alert: #c4452f;
 
-	--color-accent-50: #f1efff;
-	--color-accent-100: #e0dbff;
-	--color-accent-200: #c3b9ff;
-	--color-accent-300: #a08fff;
-	--color-accent-400: #8570ff;
-	--color-accent-500: #6f5cff;
-	--color-accent-600: #5a45e6;
-	--color-accent-700: #4634b4;
+	--radius-sm: 4px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 20px;
 
-	--radius-control: 0.625rem;
-	--radius-card: 1.125rem;
-	--radius-sheet: 1.75rem;
+	--container-wrap: 1440px;
 
-	--shadow-card: 0 1px 2px rgb(16 16 23 / 0.06), 0 8px 24px -12px rgb(16 16 23 / 0.18);
-	--shadow-pop: 0 24px 60px -24px rgb(16 16 23 / 0.45);
-	--shadow-focus: 0 0 0 3px var(--color-accent-200);
+	--text-eyebrow: 11px;
+	--text-eyebrow--line-height: 14px;
+	--text-eyebrow--letter-spacing: 0.14em;
+	--text-spec: 13px;
+	--text-spec--line-height: 20px;
+	--text-small: 14px;
+	--text-small--line-height: 18px;
+	--text-body: 16px;
+	--text-body--line-height: 21px;
+	--text-h3: 20px;
+	--text-h3--line-height: 26px;
+	--text-h2: 28px;
+	--text-h2--line-height: 30px;
+	--text-h1: 40px;
+	--text-h1--line-height: 42px;
+	--text-display: 72px;
+	--text-display--line-height: 74px;
 }
 
 @layer base {
@@ -42,9 +52,91 @@
 	}
 
 	body {
-		background-color: var(--color-ink-50);
-		color: var(--color-ink-900);
+		background-color: var(--color-paper);
+		color: var(--color-ink);
 		font-family: var(--font-sans);
+		font-feature-settings: 'ss01', 'cv01';
 		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
 	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-display);
+		font-weight: 700;
+		letter-spacing: -0.015em;
+		line-height: 1.03;
+	}
+
+	::selection {
+		background: var(--color-mint);
+		color: var(--color-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-mint-ink);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}
+
+@utility wrap {
+	margin-inline: auto;
+	width: 100%;
+	max-width: var(--container-wrap);
+	padding-inline: 1.25rem;
+
+	@media (width >= 48rem) {
+		padding-inline: 2.5rem;
+	}
+}
+
+@utility sec {
+	padding-block: 4rem;
+
+	@media (width >= 48rem) {
+		padding-block: 6rem;
+	}
+}
+
+@utility eyebrow {
+	font-family: var(--font-mono);
+	font-size: var(--text-eyebrow);
+	line-height: var(--text-eyebrow--line-height);
+	letter-spacing: var(--text-eyebrow--letter-spacing);
+	text-transform: uppercase;
+	color: var(--color-graphite);
+}
+
+@utility mono-spec {
+	font-family: var(--font-mono);
+	font-size: var(--text-spec);
+	line-height: 1.5;
+	color: var(--color-graphite);
+}
+
+@utility layers {
+	background-image: repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 7px);
+}
+
+@utility plate {
+	background-image:
+		linear-gradient(to right, #1c1c1a12 1px, transparent 1px),
+		linear-gradient(to bottom, #1c1c1a12 1px, transparent 1px);
+	background-size: 32px 32px;
 }
