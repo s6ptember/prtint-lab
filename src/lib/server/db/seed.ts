@@ -4,12 +4,12 @@ import { colors, products, settings } from './schema.ts';
 import { writeSeedAssets } from './assets.ts';
 
 const SEED_COLORS = [
-	{ name: 'Графит', hex: '#26262b', sortOrder: 10 },
-	{ name: 'Молочный', hex: '#f2efe9', sortOrder: 20 },
-	{ name: 'Коралл', hex: '#e2553d', sortOrder: 30 },
-	{ name: 'Индиго', hex: '#3b4cca', sortOrder: 40 },
-	{ name: 'Мята', hex: '#3fb98f', sortOrder: 50 },
-	{ name: 'Шафран', hex: '#eaa023', sortOrder: 60 }
+	{ name: 'Графит', hex: '#1C1C1A', sortOrder: 10 },
+	{ name: 'Белый', hex: '#FFFFFF', sortOrder: 20 },
+	{ name: 'Песочный', hex: '#EFEEE8', sortOrder: 30 },
+	{ name: 'Мятный', hex: '#8FD6C7', sortOrder: 40 },
+	{ name: 'Хвойный', hex: '#0F4F44', sortOrder: 50 },
+	{ name: 'Кирпичный', hex: '#C4452F', sortOrder: 60 }
 ];
 
 const SEED_PRODUCTS = [

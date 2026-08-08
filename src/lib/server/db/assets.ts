@@ -236,8 +236,24 @@ function twistedTorus(twists: number): Surface {
 	};
 }
 
-function poster(hex: string, accent: string, title: string): string {
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="${title}"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hex}"/><stop offset="1" stop-color="${accent}"/></linearGradient><radialGradient id="glow" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs><rect width="800" height="600" fill="url(#bg)"/><circle cx="400" cy="270" r="210" fill="url(#glow)"/><g fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"><ellipse cx="400" cy="300" rx="180" ry="70"/><ellipse cx="400" cy="300" rx="130" ry="130"/><ellipse cx="400" cy="300" rx="70" ry="180"/></g></svg>`;
+function poster(background: string, mark: string, title: string): string {
+	return [
+		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"',
+		` role="img" aria-label="${title}">`,
+		'<defs><pattern id="plate" width="32" height="32" patternUnits="userSpaceOnUse">',
+		'<path d="M32 0H0V32" fill="none" stroke="#1C1C1A" stroke-opacity="0.07" stroke-width="1"/>',
+		'</pattern></defs>',
+		`<rect width="800" height="600" fill="${background}"/>`,
+		'<rect width="800" height="600" fill="url(#plate)"/>',
+		`<g transform="translate(400 288) scale(15) translate(-12 -12)" fill="none" stroke="${mark}"`,
+		' stroke-width="1" stroke-linejoin="round">',
+		'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5"/>',
+		'</g>',
+		`<g stroke="${mark}" stroke-opacity="0.35" stroke-width="4">`,
+		'<path d="M96 528h608"/><path d="M96 542h608"/><path d="M96 556h608"/>',
+		'</g>',
+		'</svg>'
+	].join('');
 }
 
 function writeAsset(relativePath: string, contents: Buffer | string): string {
@@ -250,19 +266,19 @@ function writeAsset(relativePath: string, contents: Buffer | string): string {
 
 export function writeSeedAssets() {
 	return {
-		heroGlbPath: writeAsset('models/hero.glb', packGlb(torusKnot(2, 3, 0.65), '#6f5cff')),
+		heroGlbPath: writeAsset('models/hero.glb', packGlb(torusKnot(2, 3, 0.65), '#8FD6C7')),
 		products: [
 			{
-				glbPath: writeAsset('models/vase-ripple.glb', packGlb(ripplingVase(9, 0.18), '#e8e6f2')),
-				posterPath: writeAsset('posters/vase-ripple.svg', poster('#5b4bd6', '#0f0d1a', 'Ваза'))
+				glbPath: writeAsset('models/vase-ripple.glb', packGlb(ripplingVase(9, 0.18), '#EFEEE8')),
+				posterPath: writeAsset('posters/vase-ripple.svg', poster('#F5F5F1', '#1C1C1A', 'Ваза'))
 			},
 			{
-				glbPath: writeAsset('models/knot-lamp.glb', packGlb(torusKnot(3, 4, 0.5), '#ffb347')),
-				posterPath: writeAsset('posters/knot-lamp.svg', poster('#c2571d', '#160c05', 'Светильник'))
+				glbPath: writeAsset('models/knot-lamp.glb', packGlb(torusKnot(3, 4, 0.5), '#0F4F44')),
+				posterPath: writeAsset('posters/knot-lamp.svg', poster('#EFEEE8', '#0F4F44', 'Светильник'))
 			},
 			{
-				glbPath: writeAsset('models/twist-stand.glb', packGlb(twistedTorus(3), '#4ec9a8')),
-				posterPath: writeAsset('posters/twist-stand.svg', poster('#1f7f68', '#04120f', 'Подставка'))
+				glbPath: writeAsset('models/twist-stand.glb', packGlb(twistedTorus(3), '#1C1C1A')),
+				posterPath: writeAsset('posters/twist-stand.svg', poster('#1C1C1A', '#8FD6C7', 'Подставка'))
 			}
 		]
 	};
