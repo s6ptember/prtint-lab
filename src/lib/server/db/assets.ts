@@ -1,6 +1,10 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { config } from '../config.ts';
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const HERO_SOURCE_GLB = join(REPO_ROOT, 'seed-assets/hero.glb');
 
 type Vec3 = [number, number, number];
 type Surface = (u: number, v: number) => Vec3;
@@ -266,7 +270,7 @@ function writeAsset(relativePath: string, contents: Buffer | string): string {
 
 export function writeSeedAssets() {
 	return {
-		heroGlbPath: writeAsset('models/hero.glb', packGlb(torusKnot(2, 3, 0.65), '#8FD6C7')),
+		heroGlbPath: writeAsset('models/hero.glb', readFileSync(HERO_SOURCE_GLB)),
 		products: [
 			{
 				glbPath: writeAsset('models/vase-ripple.glb', packGlb(ripplingVase(9, 0.18), '#EFEEE8')),
