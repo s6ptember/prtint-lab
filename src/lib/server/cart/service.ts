@@ -217,3 +217,8 @@ export function removeCartItem(cartId: string, itemId: number): CartView {
 
 	return getCart(cartId);
 }
+
+export function clearCart(cartId: string): void {
+	db.delete(cartItems).where(eq(cartItems.cartId, cartId)).run();
+	touchCart(cartId);
+}

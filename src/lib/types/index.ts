@@ -52,4 +52,16 @@ export type CartView = {
 	currency: string;
 };
 
+export type CustomerInput = {
+	name: string;
+	phone: string;
+	email: string;
+	city: string;
+	address: string;
+	postcode: string;
+	comment: string;
+};
+
+export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled';
+
 export type ApiError = { error: string; message: string };
