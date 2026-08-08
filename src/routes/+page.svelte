@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Catalog from '$lib/components/Catalog.svelte';
+	import Configurator from '$lib/components/Configurator.svelte';
 	import Hero from '$lib/components/Hero.svelte';
 	import HowItWorks from '$lib/components/HowItWorks.svelte';
 	import type { PageData } from './$types';
@@ -18,5 +19,11 @@
 </svelte:head>
 
 <Hero glbUrl={data.heroGlbUrl} />
+<Configurator
+	colors={data.colors}
+	currency={data.currency}
+	pricing={data.pricing}
+	maxUploadBytes={data.maxUploadBytes}
+/>
 <Catalog products={data.products} currency={data.currency} />
 <HowItWorks />
