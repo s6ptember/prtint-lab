@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { invalidateAll } from '$app/navigation';
 	import { formatDimensions, formatMm } from '$lib/domain/format';
 	import { scaledBbox } from '$lib/domain/pricing';
 	import Alert from '$lib/ui/Alert.svelte';
+	import Button from '$lib/ui/Button.svelte';
 	import ColorSwatch from '$lib/ui/ColorSwatch.svelte';
 	import Price from '$lib/ui/Price.svelte';
 	import QuantityStepper from '$lib/ui/QuantityStepper.svelte';
@@ -33,6 +35,9 @@
 	let totalCents = $state(0);
 	let pricePending = $state(false);
 	let priceError = $state('');
+	let adding = $state(false);
+	let added = $state(false);
+	let addError = $state('');
 
 	let requestId = 0;
 
@@ -51,6 +56,8 @@
 		unitPriceCents = result.unitPriceCents;
 		totalCents = result.unitPriceCents;
 		priceError = '';
+		added = false;
+		addError = '';
 	}
 
 	function reset() {
@@ -58,6 +65,56 @@
 		source = undefined;
 		fileName = '';
 		priceError = '';
+		added = false;
+		addError = '';
+	}
+
+	function readMessage(payload: unknown, fallback: string): string {
+		if (typeof payload === 'object' && payload !== null && 'message' in payload) {
+			const { message } = payload as { message: unknown };
+
+			if (typeof message === 'string' && message.length > 0) {
+				return message;
+			}
+		}
+
+		return fallback;
+	}
+
+	async function addToCart() {
+		if (!upload || !selectedColor) {
+			return;
+		}
+
+		adding = true;
+		addError = '';
+
+		try {
+			const response = await fetch('/api/cart/items', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					kind: 'custom',
+					uploadId: upload.uploadId,
+					colorId: selectedColor.id,
+					targetSizeMm,
+					quantity
+				})
+			});
+			const payload: unknown = await response.json().catch(() => null);
+
+			if (!response.ok) {
+				addError = readMessage(payload, 'Не получилось добавить модель. Попробуйте ещё раз.');
+				return;
+			}
+
+			added = true;
+			await invalidateAll();
+		} catch {
+			addError = 'Сеть недоступна. Попробуйте ещё раз.';
+		} finally {
+			adding = false;
+		}
 	}
 
 	async function requestPrice(uploadId: string, sizeMm: number, count: number) {
@@ -262,8 +319,18 @@
 							</p>
 						</div>
 
+						<Button loading={adding} disabled={pricePending} onclick={addToCart} class="w-full">
+							В корзину
+						</Button>
+
 						{#if priceError}
 							<Alert tone="danger" title="Цена не обновилась">{priceError}</Alert>
+						{/if}
+
+						{#if added}
+							<Alert tone="success" title="Добавлено в корзину" />
+						{:else if addError}
+							<Alert tone="danger" title="Не получилось">{addError}</Alert>
 						{/if}
 					</div>
 				</div>

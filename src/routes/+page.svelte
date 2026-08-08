@@ -25,5 +25,5 @@
 	pricing={data.pricing}
 	maxUploadBytes={data.maxUploadBytes}
 />
-<Catalog products={data.products} currency={data.currency} />
+<Catalog products={data.products} currency={data.currency} colors={data.colors} />
 <HowItWorks />
