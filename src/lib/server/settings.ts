@@ -15,3 +15,19 @@ export function getSettings(): Settings {
 
 	return row;
 }
+
+export type SettingsInput = {
+	basePriceCents: number;
+	pricePerCm3Cents: number;
+	minPriceCents: number;
+	minSizeMm: number;
+	maxSizeMm: number;
+	heroGlbPath?: string;
+};
+
+export function updateSettings(input: SettingsInput): void {
+	db.update(settings)
+		.set({ ...input, updatedAt: new Date() })
+		.where(eq(settings.id, SETTINGS_ID))
+		.run();
+}

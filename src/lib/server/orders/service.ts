@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, desc, eq, ne } from 'drizzle-orm';
 import { formatOrderNumber } from '$lib/domain/format';
 import { customUnitPrice } from '$lib/domain/pricing';
 import { getCart } from '$lib/server/cart/service';
@@ -245,4 +245,92 @@ export function getOrderByNumber(number: string): OrderDetails | undefined {
 			totalCents: item.unitPriceCents * item.quantity
 		}))
 	};
+}
+
+export type OrderSummary = {
+	number: string;
+	status: OrderStatus;
+	customerName: string;
+	totalCents: number;
+	currency: string;
+	createdAt: Date;
+};
+
+const ORDER_STATUSES: OrderStatus[] = ['pending', 'paid', 'failed', 'cancelled'];
+
+export function listOrders(status?: string | null): OrderSummary[] {
+	const rows =
+		status && ORDER_STATUSES.includes(status as OrderStatus)
+			? db
+					.select()
+					.from(orders)
+					.where(eq(orders.status, status as OrderStatus))
+					.orderBy(desc(orders.createdAt))
+					.all()
+			: db.select().from(orders).orderBy(desc(orders.createdAt)).all();
+
+	return rows.map((order) => ({
+		number: order.number,
+		status: order.status,
+		customerName: order.customerName,
+		totalCents: order.totalCents,
+		currency: order.currency,
+		createdAt: order.createdAt
+	}));
+}
+
+type AdminOrderLine = OrderLineView & { stlPath: string | null };
+
+export type AdminOrderDetails = Omit<OrderDetails, 'lines'> & {
+	customerPhone: string;
+	addressCity: string;
+	addressLine: string;
+	addressPostcode: string;
+	comment: string;
+	lines: AdminOrderLine[];
+};
+
+export function getAdminOrderByNumber(number: string): AdminOrderDetails | undefined {
+	const order = db.select().from(orders).where(eq(orders.number, number)).get();
+
+	if (!order) {
+		return undefined;
+	}
+
+	const items = db.select().from(orderItems).where(eq(orderItems.orderId, order.id)).all();
+
+	return {
+		id: order.id,
+		number: order.number,
+		status: order.status,
+		customerName: order.customerName,
+		customerEmail: order.customerEmail,
+		customerPhone: order.customerPhone,
+		addressCity: order.addressCity,
+		addressLine: order.addressLine,
+		addressPostcode: order.addressPostcode,
+		comment: order.comment,
+		totalCents: order.totalCents,
+		currency: order.currency,
+		createdAt: order.createdAt,
+		paidAt: order.paidAt,
+		lines: items.map((item) => ({
+			kind: item.kind,
+			title: item.title,
+			colorName: item.colorName,
+			colorHex: item.colorHex,
+			targetSizeMm: item.targetSizeMm,
+			quantity: item.quantity,
+			unitPriceCents: item.unitPriceCents,
+			totalCents: item.unitPriceCents * item.quantity,
+			stlPath: item.stlPath
+		}))
+	};
+}
+
+export function cancelOrder(orderId: string): void {
+	db.update(orders)
+		.set({ status: 'cancelled' })
+		.where(and(eq(orders.id, orderId), ne(orders.status, 'paid')))
+		.run();
 }
