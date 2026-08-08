@@ -3,10 +3,11 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
+	import type { LayoutData } from './$types';
 
-	type Props = { children: Snippet };
+	type Props = { data: LayoutData; children: Snippet };
 
-	let { children }: Props = $props();
+	let { children, data }: Props = $props();
 
 	const NAV = [
 		{ section: 'configurator', label: 'Своя модель' },
@@ -28,16 +29,45 @@
 			>
 				PrintLab<sup class="align-super text-[0.5em]">®</sup>
 			</a>
-			<nav class="ml-auto hidden items-center gap-5 md:flex">
-				{#each NAV as item (item.section)}
-					<a
-						href="#{item.section}"
-						class="text-[15px] text-ink transition-colors hover:text-graphite"
+			<div class="ml-auto flex items-center gap-5">
+				<nav class="hidden items-center gap-5 md:flex">
+					{#each NAV as item (item.section)}
+						<a
+							href="#{item.section}"
+							class="text-[15px] text-ink transition-colors hover:text-graphite"
+						>
+							{item.label}
+						</a>
+					{/each}
+				</nav>
+				<a
+					href={resolve('/cart')}
+					aria-label="Корзина, товаров: {data.cartItemsCount}"
+					class="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface"
+				>
+					<svg
+						class="h-5 w-5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
 					>
-						{item.label}
-					</a>
-				{/each}
-			</nav>
+						<path d="M3 4h2l2.4 12.2a2 2 0 0 0 2 1.8h8.2a2 2 0 0 0 2-1.6L21 8H6" />
+						<circle cx="9" cy="20" r="1.4" />
+						<circle cx="17" cy="20" r="1.4" />
+					</svg>
+					{#if data.cartItemsCount > 0}
+						<span
+							class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 font-mono text-[11px] text-paper"
+						>
+							{data.cartItemsCount}
+						</span>
+					{/if}
+				</a>
+			</div>
 		</div>
 	</header>
 
