@@ -33,4 +33,23 @@ export type ProductView = {
 	posterUrl: string | null;
 };
 
+export type CartLineView = {
+	id: number;
+	kind: 'product' | 'custom';
+	title: string;
+	color: ColorView;
+	targetSizeMm: number | null;
+	quantity: number;
+	unitPriceCents: Cents;
+	totalCents: Cents;
+	previewUrl: string | null;
+};
+
+export type CartView = {
+	lines: CartLineView[];
+	itemsCount: number;
+	totalCents: Cents;
+	currency: string;
+};
+
 export type ApiError = { error: string; message: string };
